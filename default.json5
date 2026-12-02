@@ -1,0 +1,167 @@
+// Pensar's shared Renovate policy. Every Pensar repo's Renovate config extends
+// it as 'github>pensarai/renovate-config:default.json5', so a change here
+// changes upgrades in every repo: the release-age wait, pinning, grouping and
+// the managers for `# renovate:` comments. Repo configs add only their own
+// groups, labels and managers.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // ARG/ENV *_VERSION lines under a `# renovate:` comment in Dockerfiles.
+    'customManagers:dockerfileVersions',
+    'helpers:pinGitHubActionDigests',
+  ],
+
+  // ── Policy ────────────────────────────────────────────────────────────────
+  // A release must be 7 days old (14 for a major) before a branch or PR exists.
+  // An update with no release date is held, never proposed.
+  minimumReleaseAge: '7 days',
+  internalChecksFilter: 'strict',
+  rangeStrategy: 'pin',
+  pinDigests: true,
+  automerge: false,
+  // Security fixes open at once, without the wait. A human still merges them.
+  vulnerabilityAlerts: {
+    enabled: true,
+  },
+  // Moves transitive dependencies on Renovate's default weekly schedule.
+  lockFileMaintenance: {
+    enabled: true,
+  },
+  dependencyDashboard: {
+    enabled: true,
+  },
+
+  customManagers: [
+    {
+      // `ADD --checksum` of a file from a GitHub release, with the comment above it:
+      //   # renovate: datasource=github-release-attachments depName=<owner>/<repo>
+      //   ADD --checksum=sha256:<hash> \
+      //       https://github.com/<owner>/<repo>/releases/download/<tag>/<file> /<dest>
+      // The datasource finds the file by its hash in the current release and
+      // takes the same-named file in the new one, so the tag must be the exact
+      // release tag. The template also moves a version written without the
+      // tag's `v` (grpcurl_1.9.3_… under v1.9.3).
+      customType: 'regex',
+      description: 'Files from GitHub releases in Dockerfile ADD --checksum',
+      managerFilePatterns: ['**/[Dd]ockerfile*', '**/*.[Dd]ockerfile*'],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>github-release-attachments) depName=(?<depName>\\S+)\\s+ADD --checksum=sha256:(?<currentDigest>[0-9a-f]{64}) \\\\\\s+https://github\\.com/\\S+?/releases/download/(?<currentValue>[^/\\s]+)/\\S+',
+      ],
+      autoReplaceStringTemplate: "{{{replace (replace '\\.' '\\.' (replace '^v' '' currentValue)) (replace '^v' '' newValue) (replace currentDigest newDigest replaceString)}}}",
+    },
+    {
+      // A tool version in a workflow, with an optional SHA-256 on the next line:
+      //   # renovate: datasource=github-release-attachments depName=<owner>/<repo>
+      //   TOOL_VERSION: v1.2.3
+      //   TOOL_SHA256: <hash>
+      // or `version: 1.2.3` for an action input. One manager for both, so a
+      // version line is never updated without its hash.
+      customType: 'regex',
+      description: 'Tool versions and hashes in workflows',
+      managerFilePatterns: ['/(^|/)\\.github/(workflows|actions)/.+\\.ya?ml$/'],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s+(?:[A-Z0-9_]+_VERSION|version): (?<currentValue>\\S+)(?:\\s+[A-Z0-9_]+_SHA256: (?<currentDigest>[0-9a-f]{64}))?',
+      ],
+    },
+    {
+      // Pulumi provider versions in an SST config, under a `// renovate:` comment.
+      customType: 'regex',
+      description: 'Pulumi providers in sst.config.ts',
+      managerFilePatterns: ['/(^|/)sst\\.config\\.ts$/'],
+      matchStrings: [
+        "// renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: (?:\\{ version: )?'(?<currentValue>[^']+)'",
+      ],
+    },
+  ],
+
+  packageRules: [
+    {
+      matchUpdateTypes: ['major'],
+      minimumReleaseAge: '14 days',
+    },
+    {
+      // Our own CLI, installed by a `# renovate:`-commented line: bumped as
+      // soon as a release ships. Still reviewed and merged by a human.
+      matchManagers: ['custom.regex'],
+      matchDepNames: ['@pensar/apex'],
+      minimumReleaseAge: '0 days',
+    },
+    {
+      // `engines` are minimum floors, not pins: rangeStrategy pin would turn
+      // `>=22.23.4` into the newest release. packageManager and .nvmrc carry
+      // the versions that run.
+      matchDepTypes: ['engines'],
+      enabled: false,
+    },
+    {
+      // zizmor-action's `version` input is read as a GHCR image, which has no
+      // release dates and would get a digest it cannot take. The comment
+      // above it tracks the GitHub release instead.
+      matchManagers: ['github-actions'],
+      matchDepNames: ['ghcr.io/zizmorcore/zizmor'],
+      enabled: false,
+    },
+
+    // ── Groups ──────────────────────────────────────────────────────────────
+    {
+      // Bun: packageManager, setup-bun's bun-version and the oven/bun images.
+      groupName: 'bun',
+      matchDepNames: ['bun', 'oven/bun'],
+    },
+    {
+      // Node: .nvmrc, setup-node, the node images and `NODE_VERSION` pins.
+      groupName: 'node',
+      matchDepNames: ['node'],
+    },
+    {
+      // sst and its platform binary must be the same version.
+      groupName: 'sst',
+      matchPackageNames: ['sst', 'sst-linux-x64'],
+    },
+    {
+      groupName: 'AWS SDK',
+      matchPackageNames: ['@aws-sdk/**', '@smithy/**'],
+    },
+    {
+      groupName: 'AI SDK and model clients',
+      matchPackageNames: [
+        'ai',
+        '@ai-sdk/**',
+        '@aws-sdk/client-bedrock-runtime',
+        '@openrouter/**',
+        'openai',
+      ],
+    },
+    {
+      groupName: 'React and Next',
+      matchPackageNames: [
+        'react',
+        'react-dom',
+        '@types/react',
+        '@types/react-dom',
+        'next',
+        '@next/**',
+        'eslint-config-next',
+      ],
+    },
+    {
+      groupName: 'Radix',
+      matchPackageNames: ['@radix-ui/**'],
+    },
+    {
+      groupName: 'lint tooling',
+      matchPackageNames: [
+        'eslint',
+        '@eslint/**',
+        'eslint-plugin-*',
+        'eslint-config-*',
+        '!eslint-config-next',
+        'typescript-eslint',
+        '@typescript-eslint/**',
+        'prettier',
+        'prettier-plugin-*',
+      ],
+    },
+  ],
+}
