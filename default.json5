@@ -102,6 +102,13 @@
       matchDepNames: ['ghcr.io/zizmorcore/zizmor'],
       enabled: false,
     },
+    {
+      // setup-node's node-version is looked up as this repo's releases, which
+      // have no tag digest: with pinDigests every node-version update is dropped.
+      matchDatasources: ['github-releases'],
+      matchPackageNames: ['actions/node-versions'],
+      pinDigests: false,
+    },
 
     // ── Groups ──────────────────────────────────────────────────────────────
     {
