@@ -1,0 +1,22 @@
+// Renovate config for this repository's own pins: the action SHAs and the
+// Renovate image in .github/workflows/. It extends the preset this repository
+// publishes, which Renovate reads from `main`, and adds only what is specific
+// to this repository.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>pensarai/renovate-config:default.json5'],
+
+  customManagers: [
+    {
+      // The validator image in validate.yml, in an env value no built-in
+      // manager reads. Moves the tag and the digest together.
+      customType: 'regex',
+      description: 'The Renovate image the validate job runs',
+      managerFilePatterns: ['/^\\.github/workflows/validate\\.yml$/'],
+      matchStrings: [
+        'RENOVATE_IMAGE: (?<depName>renovate/renovate):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})',
+      ],
+      datasourceTemplate: 'docker',
+    },
+  ],
+}
