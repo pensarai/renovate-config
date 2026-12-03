@@ -1,10 +1,48 @@
 # AGENTS.md
 
+**This is the root instruction file for every coding agent working in this repo.** `CLAUDE.md` is a symlink to it, so Claude Code, Cursor, Codex and anything else that looks for one name or the other all load the same rules. Rules for one area or one kind of change live in `docs/agents/`, listed under [Topic files](#topic-files). Add a rule once, in the file for its topic; never copy it into a second file.
+
 This repository is Pensar's shared Renovate preset. Every Pensar repository extends `default.json5`, so a change here changes upgrades in every repository as soon as it merges to `main`.
 
-- **Do not change the policy without asking**: the release-age wait (`minimumReleaseAge`, `internalChecksFilter`, a package rule that shortens either), `automerge`, `vulnerabilityAlerts`, `rangeStrategy` or `pinDigests`.
-- **Only rules every repository can use go here.** A rule that names one repository's paths, packages or labels goes in that repository's own Renovate config.
-- **A repository that extends this preset marks each pin the custom managers read with a `# renovate:` comment directly above it**, in the shapes the comments in `default.json5` show: `ADD --checksum` downloads in Dockerfiles, `*_VERSION` and `*_SHA256` lines in workflows, and Pulumi providers in `sst.config.ts`. This includes `zizmorcore/zizmor-action`'s `version:` input, which the preset disables in the github-actions manager: without `# renovate: datasource=github-releases depName=zizmorcore/zizmor extractVersion=^v(?<version>.+)$` above it, zizmor is never updated. A pin with no comment is never updated.
-- **Keep the reason for each rule in a comment beside it.** The file is public: no secrets, tokens or internal hostnames.
-- **Validate before you push**: `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5`. The `validate` check runs the same command. To test a change against a repository, point that repository's `extends` entry at your branch (`github>pensarai/renovate-config:default.json5#<branch>`) in a scratch copy and run a lookup dry run (`RENOVATE_PLATFORM=local`, `RENOVATE_DRY_RUN=lookup`), never in a commit.
-- **Pin every action to a commit SHA and every image to a digest** in `.github/workflows/`.
+## Repo contract
+
+The facts shared skills and agents read to work in this repo.
+
+| Key        | Value                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trunk      | `main`, the default branch. Renovate reads the preset from it.                                                                                                                                                                                                                   |
+| Bootstrap  | None. Needs Docker for the validator and [zizmor](https://docs.zizmor.sh/) (`brew install zizmor`) for the workflow check.                                                                                                                                                       |
+| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 .github/renovate.json5` and `zizmor --pedantic .`, from the repo root. The `validate` and `zizmor` jobs run the same checks on every PR. |
+| Format     | None; there is no formatter.                                                                                                                                                                                                                                                     |
+| Worktrees  | `../renovate-config-worktrees/<branch>` beside the main checkout, with each `/` in the branch name replaced by `-`. Never inside the repo.                                                                                                                                       |
+
+## Non-negotiables
+
+The rules that keep getting re-decided, and where the detail lives. Read the linked section before working in that area.
+
+|                                                                                                                                          |                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Do not change the policy without asking**: the release-age wait, `automerge`, `vulnerabilityAlerts`, `rangeStrategy` or `pinDigests` | [Policy](docs/agents/renovate-preset.md#policy)                                       |
+| **Only rules every repository can use go in the preset**; one repository's paths, packages or labels go in its own config               | [Policy](docs/agents/renovate-preset.md#policy)                                       |
+| **The preset is public**: no secrets, tokens or internal hostnames, and the reason for each rule in a comment beside it                  | [Policy](docs/agents/renovate-preset.md#policy)                                       |
+| **Every pin a custom manager reads has a `# renovate:` comment above it**, except a version an action pins for you, such as zizmor's     | [Comments on pins](docs/agents/renovate-preset.md#comments-on-pins)                     |
+| **Validate before you push**; test against a repository in a scratch copy, never in a commit                                             | [Validating and testing](docs/agents/renovate-preset.md#validating-and-testing)       |
+| **Actions pinned to a SHA, images to a digest, jobs least-privilege**; the `zizmor` job checks the actions and permissions               | [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha) |
+
+## Topic files
+
+Rules that apply to one area or one kind of change live in `docs/agents/<topic>.md`, one file per topic, and each file opens with a line saying when it applies. **Before you change an area, open its topic file and follow it.** Nothing loads these files for you: agent tools read instruction files differently, so this index is how you find them. The non-negotiables above stay in this file so they are always loaded; the topic file holds the detail. Look a change up by topic or by the paths it touches, and open every file that matches.
+
+**By topic**
+
+| Topic                                                                  | File                                                   |
+| ---------------------------------------------------------------------- | ------------------------------------------------------ |
+| The shared preset, `# renovate:` comments and this repository's config | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
+| GitHub Actions                                                         | [`github-actions.md`](docs/agents/github-actions.md)   |
+
+**By path**
+
+| Changing                                     | Open                                                   |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `default.json5`, `.github/renovate.json5`    | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
+| `.github/workflows/`, `.github/zizmor.yml`   | [`github-actions.md`](docs/agents/github-actions.md)   |

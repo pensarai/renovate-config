@@ -103,8 +103,9 @@
     },
     {
       // zizmor-action's `version` input is read as a GHCR image, which has no
-      // release dates and would get a digest it cannot take. The comment
-      // above it tracks the GitHub release instead.
+      // release dates and would get a digest it cannot take. The action
+      // installs only the zizmor versions its commit bundles, so `version:`
+      // is `latest` and zizmor moves with the action SHA, which is updated.
       matchManagers: ['github-actions'],
       matchDepNames: ['ghcr.io/zizmorcore/zizmor'],
       enabled: false,

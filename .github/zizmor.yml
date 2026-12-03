@@ -1,0 +1,10 @@
+# zizmor checks the workflows in this repository.
+# https://docs.zizmor.sh/audits/
+
+rules:
+  # Every action is pinned to a commit SHA, GitHub's own included. A tag can be
+  # repointed by whoever controls the action's repository.
+  unpinned-uses:
+    config:
+      policies:
+        '*': hash-pin
