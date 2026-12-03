@@ -1,0 +1,28 @@
+# The Renovate preset
+
+**When this applies:** changing `default.json5` or `.github/renovate.json5`: adding or changing a policy setting, package rule, group or custom manager, documenting the `# renovate:` comment shapes, or reviewing a Renovate PR in this repository.
+
+`default.json5` is the upgrade policy every Pensar repository shares. Each one's Renovate config extends it as `github>pensarai/renovate-config:default.json5`, and Renovate reads it from `main`, so a change here changes upgrades in every repository as soon as it merges.
+
+## Policy
+
+- **Do not change the policy without asking**: the release-age wait (`minimumReleaseAge`, `internalChecksFilter`, a package rule that shortens either), `automerge`, `vulnerabilityAlerts`, `rangeStrategy` or `pinDigests`.
+- **Only rules every repository can use go here.** A rule that names one repository's paths, packages or labels goes in that repository's own Renovate config.
+- **Keep the reason for each rule in a comment beside it.** The file is public: no secrets, tokens or internal hostnames.
+
+## Comments on pins
+
+- **A repository that extends this preset marks each pin the custom managers read with a `# renovate:` comment directly above it**, in the shapes the comments in `default.json5` show: `ADD --checksum` downloads in Dockerfiles, `*_VERSION` and `*_SHA256` lines in workflows, and Pulumi providers in `sst.config.ts`. A pin with no comment is never updated.
+- **No comment on a version an action pins for you.** `zizmorcore/zizmor-action` installs only the zizmor versions its commit bundles a hash lock for, so its `version:` is `latest`, which resolves to that bundled lock, and zizmor moves with the action SHA. A `# renovate:` comment there would propose a zizmor release the pinned action cannot install.
+
+## Validating and testing
+
+- **Validate before you push**: `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 .github/renovate.json5`. The `validate` check runs the same command.
+- **To test a change against a repository**, point that repository's `extends` entry at your branch (`github>pensarai/renovate-config:default.json5#<branch>`) in a scratch copy and run a lookup dry run (`RENOVATE_PLATFORM=local`, `RENOVATE_DRY_RUN=lookup`), never in a commit.
+
+## This repository's own config
+
+`.github/renovate.json5` updates this repository's own pins: the action SHAs and the Renovate image in `.github/workflows/`. It extends the preset like every other repository, so it reads the preset from `main`, not from your branch.
+
+- **It holds only what is specific to this repository**, such as the manager for the Renovate image in `validate.yml`. A rule another repository would need goes in `default.json5`.
+- **Upgrades come from Renovate, and nothing auto-merges.** A human reviews and merges every bot PR here too.
