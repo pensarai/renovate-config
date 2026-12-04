@@ -22,7 +22,7 @@
 
 ## This repository's own config
 
-`.github/renovate.json5` updates this repository's own pins: the action SHAs and the Renovate image in `.github/workflows/`. It extends the preset like every other repository, so it reads the preset from `main`, not from your branch.
+`.github/renovate.json5` updates this repository's own pins in `.github/workflows/`: the action SHAs, the Renovate image, and the zizmor release the daily scan installs (read by the preset's workflow-version manager). It extends the preset like every other repository, so it reads the preset from `main`, not from your branch.
 
 - **It holds only what is specific to this repository**, such as the manager for the Renovate image in `validate.yml`. A rule another repository would need goes in `default.json5`.
 - **Upgrades come from Renovate, and nothing auto-merges.** A human reviews and merges every bot PR here too.

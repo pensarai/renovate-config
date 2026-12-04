@@ -28,6 +28,7 @@ The rules that keep getting re-decided, and where the detail lives. Read the lin
 | **Every pin a custom manager reads has a `# renovate:` comment above it**, except a version an action pins for you, such as zizmor's     | [Comments on pins](docs/agents/renovate-preset.md#comments-on-pins)                     |
 | **Validate before you push**; test against a repository in a scratch copy, never in a commit                                             | [Validating and testing](docs/agents/renovate-preset.md#validating-and-testing)       |
 | **Actions pinned to a SHA, images to a digest, jobs least-privilege**; the `zizmor` job checks the actions and permissions               | [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha) |
+| **An advisory in merged code fails the daily scan's run**; the run is public and redacted, so a finding's detail never goes in an issue, PR or log | [Daily scan](docs/agents/github-actions.md#advisories-in-what-is-already-merged--the-daily-scan) |
 
 ## Topic files
 

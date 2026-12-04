@@ -50,5 +50,9 @@ jobs:
           version: latest
           # Pedantic reports an image pinned to a tag instead of a digest.
           persona: pedantic
+          # Offline only, so a new advisory on a pinned action does not turn
+          # every PR red. The online audits run in the daily scan
+          # (security-daily.yml).
+          online-audits: false
           advanced-security: false
           annotations: true
