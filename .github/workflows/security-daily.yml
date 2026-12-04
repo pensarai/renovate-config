@@ -1,0 +1,40 @@
+# Daily security scan
+# ===================
+# Finds a new advisory against something already merged:
+#
+#   security-scan.yml  every workflow (zizmor online audits) on the trunk
+#
+# The run is the record; nothing is posted anywhere. It fails when a finding,
+# or a scan that did not complete, is found. Nothing here blocks a PR. No
+# secrets beyond the run's GITHUB_TOKEN.
+#
+# This repository is public, so it runs redacted (`redact: true`): the run
+# shows only pass or fail and a count. The detail comes from running the scan
+# locally. Console's copy also scans lockfiles and images and adds
+# security-report.yml; this repository has neither, and with one redacted scan
+# the report would only repeat the zizmor job's result.
+# Rules: docs/agents/github-actions.md.
+
+name: Daily security scan
+
+on:
+  schedule:
+    # 9am Eastern in winter (EST), 10am in summer (EDT): GitHub cron is UTC and
+    # ignores DST. A finding then arrives with the working day ahead.
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: security-daily
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  security-scan:
+    uses: $/.github/workflows/security-scan.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ github.sha }}
+      redact: true

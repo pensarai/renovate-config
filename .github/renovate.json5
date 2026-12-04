@@ -1,6 +1,7 @@
-// Renovate config for this repository's own pins: the action SHAs and the
-// Renovate image in .github/workflows/. It extends the preset this repository
-// publishes, which Renovate reads from `main`, and adds only what is specific
+// Renovate config for this repository's own pins in .github/workflows/: the
+// action SHAs, the Renovate image, and the zizmor release the daily scan
+// installs (the preset's workflow-version manager reads that one). It extends
+// the preset this repository publishes, which Renovate reads from `main`, and adds only what is specific
 // to this repository.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
