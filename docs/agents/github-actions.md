@@ -20,7 +20,7 @@ A tag such as `@v4` can be repointed by whoever controls the action's repository
 
 ## Advisories in what is already merged — the daily scan
 
-A pinned action that was clean when it merged can get an advisory later. The PR check runs zizmor offline and judges only the PR, so `.github/workflows/security-daily.yml` scans every workflow on `main` every morning (cron `0 14 * * *`: 9am EST, 10am EDT), through the reusable `security-scan.yml`. This repository has no lockfile, so there is no OSV scan, and no images to scan.
+A pinned action that was clean when it merged can get an advisory later. The PR check runs zizmor offline and judges only the PR, so `.github/workflows/security-daily.yml` scans every workflow on `main` every morning (cron `52 13 * * *`: 8:52am EST, 9:52am EDT), through the reusable `security-scan.yml`. This repository has no lockfile, so there is no OSV scan, and no images to scan.
 
 - **What it scans**: every workflow, with zizmor's online audits from the pinned release binary: a pinned action with a known advisory, an impostor commit, a version comment that does not match its SHA. Any finding fails the run.
 - **The run is the record; nothing is posted anywhere.** The run fails on a finding or on a scan that did not complete. No issue, no secret, no write permission.
