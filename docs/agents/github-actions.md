@@ -10,7 +10,7 @@ A tag such as `@v4` can be repointed by whoever controls the action's repository
 - **Every image a workflow runs carries a digest**, including one passed to `docker run`: `name:tag@sha256:<digest>`.
 - **Find the SHA from the release tag**: `gh api repos/<owner>/<repo>/git/ref/tags/<tag> --jq .object`. When `.type` is `tag`, follow it with `gh api repos/<owner>/<repo>/git/tags/<sha> --jq .object.sha`. Pin a release that has been out for at least 7 days.
 - **Reach for `gh` or a few lines of shell before adding a third-party action.** Every action is code that runs with the job's token.
-- **Check locally** with `zizmor --pedantic .` (`brew install zizmor`). Set `GH_TOKEN` to include the checks that need the GitHub API.
+- **Check locally** with `zizmor --pedantic --strict-collection .` (`brew install zizmor`). Set `GH_TOKEN` to include the checks that need the GitHub API.
 - **PRs run zizmor offline; the online audits run every morning.** A new advisory on a pinned action must not turn every PR red, so `validate.yml` sets `online-audits: false`. The daily scan runs them (see [below](#advisories-in-what-is-already-merged--the-daily-scan)).
 - **Permissions start empty.** Every workflow sets `permissions: {}`, and each job lists only what it uses. Each write, `id-token` or non-`contents` grant carries a comment saying what needs it.
 - **Expressions never go inside a script.** Pass `${{ … }}` values to `run:` steps through `env:` and quote them (`"$BRANCH"`). Default variables like `$GITHUB_EVENT_NAME` and `$GITHUB_SHA` are already in the environment.
@@ -25,6 +25,6 @@ A pinned action that was clean when it merged can get an advisory later. The PR 
 - **What it scans**: every workflow, with zizmor's online audits from the pinned release binary: a pinned action with a known advisory, an impostor commit, a version comment that does not match its SHA. Any finding fails the run.
 - **The run is the record; nothing is posted anywhere.** The run fails on a finding or on a scan that did not complete. No issue, no secret, no write permission.
 - **This repository is public, so the run is redacted** (`redact: true`): its log and summary show only pass or fail and a count, and it keeps no findings artifact. **Never write a finding's advisory, action or path into an issue, PR, commit message or log here.** Fix it, and describe the fix without naming the advisory.
-- **The detail, locally**: `GH_TOKEN=$(gh auth token) zizmor --pedantic .` (or `--format json`) in a checkout of `main`, with the zizmor version pinned in `security-scan.yml`. This is how a person or an automation sees what a red run found.
+- **The detail, locally**: `GH_TOKEN=$(gh auth token) zizmor --pedantic --strict-collection .` (or `--format json`) in a checkout of `main`, with the zizmor version pinned in `security-scan.yml`. This is how a person or an automation sees what a red run found.
 - **It blocks nothing**: not PRs, not the preset.
 - **Fixing a finding**: a flagged SHA-pinned action is fixed by opening its update from Renovate's dependency dashboard, since pinned actions get no security fast-track; a workflow finding is fixed as the zizmor audit describes. An ignore follows the rule above: never just to get the run green.
