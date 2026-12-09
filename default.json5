@@ -135,6 +135,13 @@
       matchPackageNames: ['sst', 'sst-linux-x64'],
     },
     {
+      // sharp and its @img/sharp-* platform and libvips packages ship together.
+      // A repo that pins a platform package beside sharp gets mismatched parts
+      // in its lockfile if one moves without the others.
+      groupName: 'sharp',
+      matchPackageNames: ['sharp', '@img/sharp-*'],
+    },
+    {
       groupName: 'AWS SDK',
       matchPackageNames: ['@aws-sdk/**', '@smithy/**'],
     },
