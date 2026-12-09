@@ -2,7 +2,7 @@
 
 **This is the root instruction file for every coding agent working in this repo.** `CLAUDE.md` is a symlink to it, so Claude Code, Cursor, Codex and anything else that looks for one name or the other all load the same rules. Rules for one area or one kind of change live in `docs/agents/`, listed under [Topic files](#topic-files). Add a rule once, in the file for its topic; never copy it into a second file.
 
-This repository is Pensar's shared Renovate preset. Every Pensar repository extends `default.json5`, so a change here changes upgrades in every repository as soon as it merges to `main`.
+This repository is Pensar's shared Renovate preset. Every Pensar repository extends `default.json5`, and every public one also extends `public.json5` after it, so a change here changes upgrades in every repository as soon as it merges to `main`.
 
 ## Repo contract
 
@@ -12,7 +12,7 @@ The facts shared skills and agents read to work in this repo.
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trunk      | `main`, the default branch. Renovate reads the preset from it.                                                                                                                                                                                                                   |
 | Bootstrap  | None. Needs Docker for the validator and [zizmor](https://docs.zizmor.sh/) (`brew install zizmor`) for the workflow check.                                                                                                                                                       |
-| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 .github/renovate.json5` and `zizmor --pedantic .`, from the repo root. The `validate` and `zizmor` jobs run the same checks on every PR. |
+| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 public.json5 .github/renovate.json5` and `zizmor --pedantic .`, from the repo root. The `validate` and `zizmor` jobs run the same checks on every PR. |
 | Format     | None; there is no formatter.                                                                                                                                                                                                                                                     |
 | Worktrees  | `../renovate-config-worktrees/<branch>` beside the main checkout, with each `/` in the branch name replaced by `-`. Never inside the repo.                                                                                                                                       |
 
@@ -38,12 +38,12 @@ Rules that apply to one area or one kind of change live in `docs/agents/<topic>.
 
 | Topic                                                                  | File                                                   |
 | ---------------------------------------------------------------------- | ------------------------------------------------------ |
-| The shared preset, `# renovate:` comments and this repository's config | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
+| The shared presets, `# renovate:` comments and this repository's config | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
 | GitHub Actions                                                         | [`github-actions.md`](docs/agents/github-actions.md)   |
 
 **By path**
 
 | Changing                                     | Open                                                   |
 | -------------------------------------------- | ------------------------------------------------------ |
-| `default.json5`, `.github/renovate.json5`    | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
+| `default.json5`, `public.json5`, `.github/renovate.json5` | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
 | `.github/workflows/`, `.github/zizmor.yml`   | [`github-actions.md`](docs/agents/github-actions.md)   |

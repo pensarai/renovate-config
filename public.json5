@@ -1,0 +1,20 @@
+// For public Pensar repos, extended after default.json5:
+//   extends: [
+//     'github>pensarai/renovate-config:default.json5',
+//     'github>pensarai/renovate-config:public.json5',
+//   ]
+// Security PRs still open at once, but without the advisory text, since a
+// public repo does not publish advisory detail. The fix PR names the package.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  vulnerabilityAlerts: {
+    // Renovate's default template (unchanged from 45.6.1 to 45.25.2) without
+    // {{{notes}}}, which holds the copied advisory: summary, details, PoC,
+    // severity and references. The title, branch and release notes stay.
+    prBodyTemplate: '{{{header}}}{{{table}}}{{{warnings}}}{{{changelogs}}}{{{configDescription}}}{{{controls}}}{{{footer}}}',
+  },
+  dependencyDashboard: {
+    // Already the default; pinned so the dashboard issue never lists advisories.
+    osvVulnerabilitySummary: 'none',
+  },
+}
