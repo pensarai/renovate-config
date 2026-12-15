@@ -1,6 +1,7 @@
 // Renovate config for this repository's own pins in .github/workflows/: the
-// action SHAs, the Renovate image, and the zizmor release the daily scan
-// installs (the preset's workflow-version manager reads that one). It extends
+// action SHAs, the Renovate image, and the release binaries the workflows
+// install: zizmor in the daily scan, actionlint and shellcheck in validate.yml
+// (the preset's workflow-version manager reads those). It extends
 // the presets this repository publishes, which Renovate reads from `main`, and
 // adds only what is specific to this repository.
 {

@@ -11,8 +11,8 @@ The facts shared skills and agents read to work in this repo.
 | Key        | Value                                                                                                                                                                                                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trunk      | `main`, the default branch. Renovate reads the preset from it.                                                                                                                                                                                                                   |
-| Bootstrap  | None. Needs Docker for the validator and [zizmor](https://docs.zizmor.sh/) (`brew install zizmor`) for the workflow check.                                                                                                                                                       |
-| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 public.json5 .github/renovate.json5` and `zizmor --pedantic .`, from the repo root. The `validate` and `zizmor` jobs run the same checks on every PR. |
+| Bootstrap  | None. Needs Docker for the validator, and [zizmor](https://docs.zizmor.sh/) (`brew install zizmor`), [actionlint](https://github.com/rhysd/actionlint) and [shellcheck](https://www.shellcheck.net/) for the workflow checks, at the versions pinned in `validate.yml`.        |
+| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 public.json5 .github/renovate.json5`, `zizmor --pedantic .` and `SHELLCHECK_OPTS=--severity=warning actionlint`, from the repo root. The `validate`, `zizmor` and `actionlint` jobs run the same checks on every PR. |
 | Format     | None; there is no formatter.                                                                                                                                                                                                                                                     |
 | Worktrees  | `../renovate-config-worktrees/<branch>` beside the main checkout, with each `/` in the branch name replaced by `-`. Never inside the repo.                                                                                                                                       |
 
@@ -27,7 +27,7 @@ The rules that keep getting re-decided, and where the detail lives. Read the lin
 | **The preset is public**: no secrets, tokens or internal hostnames, and the reason for each rule in a comment beside it                  | [Policy](docs/agents/renovate-preset.md#policy)                                       |
 | **Every pin a custom manager reads has a `# renovate:` comment above it**, except a version an action pins for you, such as zizmor's     | [Comments on pins](docs/agents/renovate-preset.md#comments-on-pins)                     |
 | **Validate before you push**; test against a repository in a scratch copy, never in a commit                                             | [Validating and testing](docs/agents/renovate-preset.md#validating-and-testing)       |
-| **Actions pinned to a SHA, images to a digest, jobs least-privilege**; the `zizmor` job checks the actions and permissions               | [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha) |
+| **Actions pinned to a SHA, images to a digest, jobs least-privilege**; the `zizmor` job checks the actions and permissions, and the `actionlint` job checks every workflow and its `run:` scripts | [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha) |
 | **An advisory in merged code fails the daily scan's run**; the run is public and redacted, so a finding's detail never goes in an issue, PR or log | [Daily scan](docs/agents/github-actions.md#advisories-in-what-is-already-merged--the-daily-scan) |
 
 ## Topic files
@@ -46,4 +46,4 @@ Rules that apply to one area or one kind of change live in `docs/agents/<topic>.
 | Changing                                     | Open                                                   |
 | -------------------------------------------- | ------------------------------------------------------ |
 | `default.json5`, `public.json5`, `.github/renovate.json5` | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
-| `.github/workflows/`, `.github/zizmor.yml`   | [`github-actions.md`](docs/agents/github-actions.md)   |
+| `.github/workflows/`, `.github/zizmor.yml`, `.github/actionlint.yaml` | [`github-actions.md`](docs/agents/github-actions.md)   |
