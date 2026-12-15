@@ -1,6 +1,6 @@
 # GitHub Actions
 
-**When this applies:** changing a workflow under `.github/workflows/` or `.github/zizmor.yml`.
+**When this applies:** changing a workflow under `.github/workflows/`, `.github/zizmor.yml` or `.github/actionlint.yaml`.
 
 ## GitHub Actions — pinned to a commit SHA
 
@@ -12,6 +12,7 @@ A tag such as `@v4` can be repointed by whoever controls the action's repository
 - **Reach for `gh` or a few lines of shell before adding a third-party action.** Every action is code that runs with the job's token.
 - **Check locally** with `zizmor --pedantic --strict-collection .` (`brew install zizmor`). Set `GH_TOKEN` to include the checks that need the GitHub API.
 - **PRs run zizmor offline; the online audits run every morning.** A new advisory on a pinned action must not turn every PR red, so `validate.yml` sets `online-audits: false`. The daily scan runs them (see [below](#advisories-in-what-is-already-merged--the-daily-scan)).
+- **Workflows are linted for correctness** by the `actionlint` job in `validate.yml`: actionlint on every workflow, including shellcheck at warning severity on the scripts in `run:` steps. Both are pinned release binaries, checked against a SHA-256 and moved by Renovate. Run it locally with `SHELLCHECK_OPTS=--severity=warning actionlint` from the repo root, at the versions pinned there. Its config is `.github/actionlint.yaml`; it ignores only GitHub syntax actionlint does not know yet: the self-repository `uses: $/…` form, for the exact workflows called that way, so a misspelled `$/` call still fails. A new `$/` call needs its workflow added to the list there.
 - **Permissions start empty.** Every workflow sets `permissions: {}`, and each job lists only what it uses. Each write, `id-token` or non-`contents` grant carries a comment saying what needs it.
 - **Expressions never go inside a script.** Pass `${{ … }}` values to `run:` steps through `env:` and quote them (`"$BRANCH"`). Default variables like `$GITHUB_EVENT_NAME` and `$GITHUB_SHA` are already in the environment.
 - **Checkouts set `persist-credentials: false`** unless a later step runs git against the remote.
