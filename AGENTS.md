@@ -12,9 +12,10 @@ The facts shared skills and agents read to work in this repo.
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trunk      | `main`, the default branch. Renovate reads the preset from it.                                                                                                                                                                                                                   |
 | Bootstrap  | None. Needs Docker for the validator, and [zizmor](https://docs.zizmor.sh/) (`brew install zizmor`), [actionlint](https://github.com/rhysd/actionlint) and [shellcheck](https://www.shellcheck.net/) for the workflow checks, at the versions pinned in `validate.yml`.        |
-| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 public.json5 .github/renovate.json5`, `zizmor --pedantic .` and `SHELLCHECK_OPTS=--severity=warning actionlint`, from the repo root. The `validate`, `zizmor` and `actionlint` jobs run the same checks on every PR. |
+| Validation | `docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint renovate-config-validator renovate/renovate:<version> --strict --no-global default.json5 public.json5 .github/renovate.json5`, `zizmor --pedantic .`, `scripts/shellcheck.sh` and `SHELLCHECK_OPTS=--severity=warning actionlint`, from the repo root. The `validate`, `zizmor` and `actionlint` jobs run the same checks on every PR. |
 | Format     | None; there is no formatter.                                                                                                                                                                                                                                                     |
 | Worktrees  | `../renovate-config-worktrees/<branch>` beside the main checkout, with each `/` in the branch name replaced by `-`. Never inside the repo.                                                                                                                                       |
+| Review     | [`REVIEW.md`](REVIEW.md): what reviewers and review agents check and how they report it |
 
 ## Non-negotiables
 
@@ -47,3 +48,7 @@ Rules that apply to one area or one kind of change live in `docs/agents/<topic>.
 | -------------------------------------------- | ------------------------------------------------------ |
 | `default.json5`, `public.json5`, `.github/renovate.json5` | [`renovate-preset.md`](docs/agents/renovate-preset.md) |
 | `.github/workflows/`, `.github/zizmor.yml`, `.github/actionlint.yaml` | [`github-actions.md`](docs/agents/github-actions.md)   |
+
+## Review guidelines
+
+When you review a pull request in this repo, or are asked to, follow [`REVIEW.md`](REVIEW.md): what to report, the P1–P3 severities, how to review code behind a feature flag, and the comment format. It applies to every reviewer, Codex included.
